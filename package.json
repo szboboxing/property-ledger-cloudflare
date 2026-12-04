@@ -1,0 +1,15 @@
+{
+  "name": "property-ledger-cloudflare",
+  "private": true,
+  "version": "1.0.0",
+  "description": "物业管理台账 · Cloudflare Workers + D1 + R2 版",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute property-ledger --remote --file=./schema.sql",
+    "db:seed": "wrangler d1 execute property-ledger --remote --file=./seed.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
