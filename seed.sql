@@ -1,0 +1,2 @@
+-- 初始管理员账号：admin / admin123（登录后请立即修改密码）
+INSERT INTO users (userName,displayName,isAdmin,isActive,passwordHash,features,createdAt) VALUES ('admin','管理员',1,1,'pbkdf2$60000$iUEBy30WcurDnAKd2Q9f5g==$1KD7LIPTNaDKWnCcz3FZh80NwM+BHqQt+jNWNMP9k38=','','2026-12-04 00:00');
