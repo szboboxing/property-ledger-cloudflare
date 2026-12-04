@@ -1,0 +1,25 @@
+{
+  "name": "property-ledger",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "property-ledger",
+      "database_id": "把这里替换成你的 D1 database_id"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "property-ledger-assets"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
