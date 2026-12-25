@@ -220,7 +220,42 @@ function metaOf(store) {
   if (!m) throw new Fail('未知数据表：' + store);
   return m;
 }
+const RICH_ALLOWED_TAGS = new Set(['P','BR','B','STRONG','I','EM','U','S','STRIKE','OL','UL','LI','BLOCKQUOTE','H1','H2','H3','A','CODE','PRE','SPAN','DIV','HR']);
+function sanitizeRichHtmlServer(html) {
+  let s = String(html == null ? '' : html);
+  if (!s) return s;
+  // 1) 注释与 script / style 整块删除（连内容一起）
+  s = s.replace(/<!--[\s\S]*?-->/g, '');
+  s = s.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '').replace(/<script\b[^>]*\/?>/gi, '');
+  s = s.replace(/<style\b[\s\S]*?<\/style\s*>/gi, '').replace(/<style\b[^>]*\/?>/gi, '');
+  // 2) 任意标签上的事件属性（含无引号形式）全部移除
+  s = s.replace(/\s+on[a-z0-9_\-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  // 3) 危险协议：href / xlink:href 上的 javascript|vbscript|data:text|application，src 上的 javascript|vbscript —— 整个属性移除
+  s = s.replace(/(\s+(?:href|xlink:href)\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)/gi, (m, p1, v) => {
+    const raw = v.replace(/^["']|["']$/g, '').trim();
+    return /^\s*(javascript:|vbscript:|data:\s*(text|application)\s*\/)/i.test(raw) ? '' : m;
+  });
+  s = s.replace(/(\s+src\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)/gi, (m, p1, v) => {
+    const raw = v.replace(/^["']|["']$/g, '').trim();
+    return /^\s*(javascript:|vbscript:)/i.test(raw) ? '' : m;
+  });
+  // 4) 白名单之外的标签剥壳（保留内容），迭代处理嵌套
+  let prev = null;
+  while (prev !== s) {
+    prev = s;
+    s = s.replace(/<\/?([a-zA-Z][a-zA-Z0-9:-]*)((?:\s|"[^"]*"|'[^']*')*)>/g, (m, name) => {
+      return RICH_ALLOWED_TAGS.has(name.toUpperCase()) ? m : '';
+    });
+  }
+  return s;
+}
+
+
 function putValues(meta, rec, forUpdate) {
+  // 经验库内容字段：入库前服务端清洗（与前端 DOMParser 清洗构成双保险）
+  if (meta.table === 'knowledge' && rec && rec.content != null) {
+    rec.content = sanitizeRichHtmlServer(rec.content);
+  }
   const t = typeMap(meta);
   let cols = meta.cols;
   if (meta.table === 'users' && forUpdate) cols = cols.filter(c => c !== 'passwordHash');
